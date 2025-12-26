@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - NANOVANA_API_KEY=${NANOVANA_API_KEY}
+      - NANOVANA_API_URL=${NANOVANA_API_URL}
+      - PORT=4000
+    volumes:
+      - ./backend/src:/app/src
+    depends_on:
+      - python-service
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:4000
+    volumes:
+      - ./frontend/src:/app/src
+    depends_on:
+      - backend
+
+  python-service:
+    build:
+      context: ./python-service
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./python-service:/app
+
+networks:
+  default:
+    name: virtual-fitting-network
